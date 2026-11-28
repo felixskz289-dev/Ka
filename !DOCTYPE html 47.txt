@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐼 Урок-повторение: Китайский за 20 минут</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: "Comic Sans MS", "Segoe UI", "Trebuchet MS", sans-serif;
+    background: linear-gradient(135deg, #ffeef8 0%, #e8f4ff 50%, #fffbe8 100%);
+    min-height: 100vh; color:#4a3b52; overflow-x:hidden;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 14px; }
+
+  /* ---------- header ---------- */
+  header {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    background: rgba(255,255,255,.85); border-radius: 20px; padding: 10px 16px;
+    box-shadow: 0 4px 14px rgba(180,140,220,.25); position: sticky; top:10px; z-index:50;
+    backdrop-filter: blur(6px);
+  }
+  .logo { font-size: 22px; font-weight: bold; }
+  .logo span { color:#e0569b; }
+  #timer {
+    font-size: 20px; font-weight: bold; background:#4a3b52; color:#fff;
+    padding: 6px 14px; border-radius: 14px; min-width: 92px; text-align:center;
+  }
+  #timer.warn { background:#e0569b; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+  #stars { font-size: 20px; }
+  #progressBar { height:10px; background:#eee; border-radius:99px; margin-top:10px; overflow:hidden; }
+  #progressFill { height:100%; width:0%; border-radius:99px;
+    background: linear-gradient(90deg,#ff9ecb,#a78bfa,#7dd3fc); transition: width .6s ease; }
+
+  /* ---------- screens ---------- */
+  .screen { display:none; animation: fadeIn .5s ease; }
+  .screen.active { display:block; }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(16px);} to {opacity:1; transform:none;} }
+
+  .card-box {
+    background:#fff; border-radius:26px; padding:24px; margin-top:16px;
+    box-shadow: 0 8px 24px rgba(180,140,220,.22);
+  }
+  h2.stage-title { font-size:26px; margin-bottom:4px; }
+  .stage-sub { color:#9a8aa5; margin-bottom:16px; font-size:15px; }
+
+  .btn {
+    display:inline-block; border:none; cursor:pointer; font-family:inherit;
+    font-size:18px; font-weight:bold; color:#fff; padding:14px 30px; border-radius:99px;
+    background: linear-gradient(135deg,#ff9ecb,#a78bfa);
+    box-shadow: 0 6px 0 #c77fb0, 0 10px 18px rgba(200,120,190,.35);
+    transition: transform .12s, box-shadow .12s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c77fb0; }
+  .btn.green { background: linear-gradient(135deg,#6ee7b7,#38bdf8); box-shadow: 0 6px 0 #4db8a0, 0 10px 18px rgba(90,200,180,.35); }
+  .btn.green:active { box-shadow: 0 2px 0 #4db8a0; }
+  .btn.gray { background:#c9c2d4; box-shadow: 0 6px 0 #a89fb8; }
+
+  /* ---------- start screen ---------- */
+  #screen-start { text-align:center; padding-top:30px; }
+  .big-panda { font-size: 84px; animation: bounce 2s infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
+  #screen-start h1 { font-size: 34px; margin: 8px 0 4px; color:#4a3b52; }
+  #screen-start h1 b { color:#e0569b; }
+  .plan { text-align:left; display:inline-block; margin: 18px auto; background:#fff; border-radius:22px;
+    padding:18px 26px; box-shadow:0 6px 20px rgba(180,140,220,.2); }
+  .plan li { list-style:none; padding:6px 0; font-size:17px; }
+  .plan li b { color:#a78bfa; display:inline-block; width:76px; }
+
+  /* ---------- flashcards ---------- */
+  .flash-area { display:flex; flex-direction:column; align-items:center; gap:16px; }
+  .flashcard {
+    width: min(320px, 80vw); height: 240px; perspective: 900px; cursor:pointer;
+  }
+  .flash-inner {
+    width:100%; height:100%; position:relative; transform-style:preserve-3d;
+    transition: transform .5s cubic-bezier(.4,1.4,.6,1);
+  }
+  .flashcard.flipped .flash-inner { transform: rotateY(180deg); }
+  .flash-face {
+    position:absolute; inset:0; backface-visibility:hidden; border-radius:24px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    box-shadow: 0 10px 24px rgba(150,110,200,.28);
+  }
+  .flash-front { background: linear-gradient(160deg,#fff,#ffeef8); border: 4px solid #ffb7dd; }
+  .flash-back  { background: linear-gradient(160deg,#fff,#e8fbf3); border: 4px solid #7ee0c0; transform: rotateY(180deg); }
+  .flash-char { font-size: 74px; font-weight:bold; color:#4a3b52; line-height:1; }
+  .flash-pinyin { font-size: 24px; color:#a78bfa; font-weight:bold; }
+  .flash-mean { font-size: 26px; color:#2f9e78; font-weight:bold; text-align:center; padding: 0 14px; }
+  .flash-tag { font-size:13px; color:#b9aed1; }
+  .flash-nav { display:flex; align-items:center; gap:18px; }
+  .round-btn {
+    width:56px; height:56px; border-radius:50%; border:none; cursor:pointer; font-size:24px;
+    background:#fff; color:#a78bfa; box-shadow:0 5px 0 #d8cdf0; transition: transform .1s;
+  }
+  .round-btn:active { transform: translateY(3px); box-shadow:0 2px 0 #d8cdf0; }
+  #flashCount { font-size:18px; font-weight:bold; color:#9a8aa5; }
+
+  /* ---------- quiz ---------- */
+  .quiz-q { font-size: 30px; font-weight:bold; text-align:center; margin: 10px 0 4px; }
+  .quiz-pinyin { text-align:center; color:#a78bfa; font-size:20px; font-weight:bold; margin-bottom:18px; }
+  .opt-grid { display:grid; grid-template-columns: 1fr 1fr; gap:12px; }
+  .opt {
+    background:#f6f1ff; border:3px solid #e2d6f7; border-radius:16px; padding:14px;
+    font-size:18px; font-family:inherit; cursor:pointer; color:#4a3b52; font-weight:bold;
+    transition: all .15s;
+  }
+  .opt:hover:not(:disabled) { border-color:#a78bfa; transform:scale(1.03); }
+  .opt.correct { background:#d9f7e8; border-color:#2fbf8f; color:#1e8a66; }
+  .opt.wrong { background:#ffe0e6; border-color:#ef5d84; color:#c2335f; animation: shake .35s; }
+  @keyframes shake { 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .quiz-feedback { text-align:center; min-height: 30px; font-size:19px; font-weight:bold; margin-top:14px; }
+  .quiz-feedback.ok { color:#2fbf8f; } .quiz-feedback.no { color:#ef5d84; }
+
+  /* ---------- matching ---------- */
+  .match-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .match-col { display:flex; flex-direction:column; gap:10px; }
+  .match-item {
+    background:#fff; border:3px solid #e2d6f7; border-radius:14px; padding:10px 8px;
+    font-size:21px; font-weight:bold; text-align:center; cursor:pointer; transition:all .15s;
+    color:#4a3b52; font-family:inherit;
+  }
+  .match-item.zh { font-size:25px; }
+  .match-item.sel { border-color:#a78bfa; background:#efe7ff; transform:scale(1.05); }
+  .match-item.done { background:#d9f7e8; border-color:#7ee0c0; color:#8fa79b; cursor:default; opacity:.55; }
+  .match-item.err { animation: shake .35s; border-color:#ef5d84; }
+  #matchInfo { text-align:center; font-size:17px; color:#9a8aa5; margin-bottom:12px; }
+
+  /* ---------- sentence builder ---------- */
+  .sent-zh-target { font-size:17px; color:#b9aed1; text-align:center; margin-bottom:6px; min-height:22px; }
+  .blocks { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:14px 0; }
+  .blk {
+    background: linear-gradient(135deg,#ff9ecb,#a78bfa); color:#fff; font-size:21px; font-weight:bold;
+    padding:10px 18px; border-radius:14px; cursor:pointer; border:none; font-family:inherit;
+    box-shadow:0 4px 0 #c77fb0; transition: transform .12s;
+  }
+  .blk:active { transform:translateY(2px); }
+  .blk.used { opacity:.25; pointer-events:none; }
+  .answer-line {
+    min-height:64px; border:3px dashed #c9b8ec; border-radius:16px; display:flex; flex-wrap:wrap;
+    gap:8px; align-items:center; justify-content:center; padding:8px; background:#fbf8ff;
+  }
+  .ans-blk {
+    background:#7ee0c0; color:#fff; font-size:21px; font-weight:bold; padding:10px 18px;
+    border-radius:14px; cursor:pointer; font-family:inherit; border:none; box-shadow:0 4px 0 #4db8a0;
+  }
+
+  /* ---------- speed round ---------- */
+  #speedWord { text-align:center; font-size:30px; font-weight:bold; color:#e0569b; margin:6px 0 18px; min-height:42px; }
+  .speed-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .speed-btn {
+    font-size:40px; font-weight:bold; padding:18px 8px; border-radius:18px; border:3px solid #e2d6f7;
+    background:#fff; cursor:pointer; font-family:inherit; color:#4a3b52; transition:all .12s;
+  }
+  .speed-btn:active { transform:scale(.95); }
+  .speed-btn.correct { background:#d9f7e8; border-color:#2fbf8f; }
+  .speed-btn.wrong { background:#ffe0e6; border-color:#ef5d84; animation: shake .35s; }
+  #speedScore { text-align:center; font-size:20px; font-weight:bold; color:#9a8aa5; margin-bottom:12px; }
+
+  /* ---------- final ---------- */
+  #finalStars { font-size:56px; text-align:center; margin:8px 0; letter-spacing:6px; }
+  #finalText { text-align:center; font-size:20px; margin-bottom:18px; }
+  .dialog { background:#f6f1ff; border-radius:18px; padding:14px 16px; margin-top:10px; }
+  .dialog p { padding:8px 0; font-size:18px; border-bottom:2px dashed #e2d6f7; }
+  .dialog p:last-child { border-bottom:none; }
+  .dialog b { color:#a78bfa; }
+  .dialog .b2 { color:#2fbf8f; }
+
+  .nav-row { display:flex; justify-content:center; gap:14px; margin-top:22px; flex-wrap:wrap; }
+  .center { text-align:center; }
+  .confetti { position:fixed; top:-20px; font-size:26px; z-index:99; animation: fall linear forwards; pointer-events:none; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity:.4; } }
+  @media (max-width:560px){ .opt-grid,.speed-grid{grid-template-columns:1fr 1fr;} .logo{font-size:17px;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🐼 <span>Китайский</span> · Повторение</div>
+    <div id="stars">⭐ <span id="starCount">0</span></div>
+    <div id="timer">20:00</div>
+  </header>
+  <div id="progressBar"><div id="progressFill"></div></div>
+
+  <!-- СТАРТ -->
+  <section id="screen-start" class="screen active">
+    <div class="big-panda">🐼</div>
+    <h1>Повторяем <b>иероглифы</b>!</h1>
+    <p style="color:#9a8aa5; font-size:17px;">Интерактивный урок примерно на 20 минут</p>
+    <ul class="plan">
+      <li><b>5 мин</b> 🃏 Карточки — вспоминаем 44 иероглифа</li>
+      <li><b>3 мин</b> 🎯 Викторина — выбери перевод</li>
+      <li><b>4 мин</b> 🔗 Пары — соедини иероглиф и значение</li>
+      <li><b>4 мин</b> 🧱 Собери предложение</li>
+      <li><b>2 мин</b> ⚡ Спринт — кто быстрее?</li>
+      <li><b>2 мин</b> 🎭 Диалог — сыграй сценку!</li>
+    </ul>
+    <br>
+    <button class="btn" onclick="startLesson()">🚀 Начать урок!</button>
+  </section>
+
+  <!-- КАРТОЧКИ -->
+  <section id="screen-flash" class="screen">
+    <div class="card-box">
+      <h2 class="stage-title">🃏 Этап 1. Карточки</h2>
+      <p class="stage-sub">Нажми на карточку, чтобы увидеть перевод. Листай все иероглифы!</p>
+      <div class="flash-area">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="flash-inner">
+            <div class="flash-face flash-front">
+              <div class="flash-char" id="flashChar">叫</div>
+              <div class="flash-pinyin" id="flashPinyin">jiào</div>
+              <div class="flash-tag">👆 нажми, чтобы перевернуть</div>
+            </div>
+            <div class="flash-face flash-back">
+              <div class="flash-mean" id="flashMean">звать, называться</div>
+              <div class="flash-tag" id="flashPinyin2">jiào</div>
+            </div>
+          </div>
+        </div>
+        <div class="flash-nav">
+          <button class="round-btn" onclick="prevCard()">⬅️</button>
+          <div id="flashCount">1 / 44</div>
+          <button class="round-btn" onclick="nextCard()">➡️</button>
+        </div>
+        <button class="btn green" onclick="goQuiz()">Я вспомнил(а)! Дальше ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ВИКТОРИНА -->
+  <section id="screen-quiz" class="screen">
+    <div class="card-box">
+      <h2 class="stage-title">🎯 Этап 2. Викторина</h2>
+      <p class="stage-sub">Выбери правильный перевод иероглифа.</p>
+      <div class="quiz-q" id="quizChar">叫</div>
+      <div class="quiz-pinyin" id="quizPinyin">jiào</div>
+      <div class="opt-grid" id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <div class="nav-row"><button class="btn gray" id="quizNextBtn" onclick="nextQuiz()" style="display:none">Дальше ➜</button></div>
+    </div>
+  </section>
+
+  <!-- ПАРЫ -->
+  <section id="screen-match" class="screen">
+    <div class="card-box">
+      <h2 class="stage-title">🔗 Этап 3. Пары</h2>
+      <p class="stage-sub">Нажми на иероглиф, потом на его перевод. Соедини все пары!</p>
+      <div id="matchInfo">Осталось пар: <b id="matchLeft">10</b></div>
+      <div class="match-grid">
+        <div class="match-col" id="matchZh"></div>
+        <div class="match-col" id="matchRu"></div>
+      </div>
+      <div class="nav-row"><button class="btn green" id="matchNextBtn" onclick="goBuilder()" style="display:none">Дальше ➜</button></div>
+    </div>
+  </section>
+
+  <!-- ПРЕДЛОЖЕНИЯ -->
+  <section id="screen-builder" class="screen">
+    <div class="card-box">
+      <h2 class="stage-title">🧱 Этап 4. Собери предложение</h2>
+      <p class="stage-sub">Переведи фразу с русского — нажимай на блоки в правильном порядке. Нажми на блок внизу, чтобы убрать его.</p>
+      <div class="sent-zh-target" id="sentTarget">«Как тебя зовут?»</div>
+      <div class="answer-line" id="sentAnswer"></div>
+      <div class="blocks" id="sentBlocks"></div>
+      <div class="nav-row">
+        <button class="btn gray" onclick="checkSentence()">Проверить ✔</button>
+        <button class="btn gray" onclick="resetSentence()">Сброс ↺</button>
+        <button class="btn green" id="sentNextBtn" onclick="nextSentence()" style="display:none">Дальше ➜</button>
+      </div>
+      <div class="quiz-feedback" id="sentFeedback"></div>
+    </div>
+  </section>
+
+  <!-- СПРИНТ -->
+  <section id="screen-speed" class="screen">
+    <div class="card-box">
+      <h2 class="stage-title">⚡ Этап 5. Спринт</h2>
+      <p class="stage-sub">У тебя 45 секунд! Нажимай на иероглиф, который означает:</p>
+      <div id="speedScore">Поймано: <b id="speedHits">0</b> &nbsp;·&nbsp; ⏱ <b id="speedTime">45</b> с</div>
+      <div id="speedWord">кот</div>
+      <div class="speed-grid" id="speedGrid"></div>
+      <div class="nav-row"><button class="btn green" id="speedNextBtn" onclick="goFinal()" style="display:none">К финалу ➜</button></div>
+    </div>
+  </section>
+
+  <!-- ФИНАЛ -->
+  <section id="screen-final" class="screen">
+    <div class="card-box center">
+      <h2 class="stage-title">🎉 Урок окончен!</h2>
+      <div id="finalStars">⭐⭐⭐</div>
+      <div id="finalText"></div>
+      <div class="dialog" id="finalDialog"></div>
+      <div class="nav-row">
+        <button class="btn" onclick="location.reload()">🔄 Пройти ещё раз</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ================= DATA =================
+const WORDS = [
+ ["叫","jiào","звать, называться"],["什么","shénme","что?"],["是","shì","быть"],
+ ["哪","nǎ","который?"],["国","guó","страна"],["人","rén","человек"],
+ ["中国","Zhōngguó","Китай"],["英国","Yīngguó","Англия"],["美国","Měiguó","США"],
+ ["这","zhè","это (близко)"],["那","nà","то (далеко)"],["爸爸","bàba","папа"],
+ ["妈妈","māma","мама"],["哥哥","gēge","старший брат"],["姐姐","jiějie","старшая сестра"],
+ ["不","bù","не"],["有","yǒu","иметь"],["猫","māo","кот"],
+ ["狗","gǒu","собака"],["只","zhǐ","счётное слово (животные)"],["小","xiǎo","маленький"],
+ ["一","yī","один"],["二","èr","два"],["两","liǎng","два (с счётными словами)"],
+ ["三","sān","три"],["四","sì","четыре"],["五","wǔ","пять"],["六","liù","шесть"],
+ ["家","jiā","дом, семья"],["在","zài","находиться (в)"],["哪儿","nǎr","где?"],
+ ["北京","Běijīng","Пекин"],["上海","Shànghǎi","Шанхай"],["香港","Xiānggǎng","Гонконг"],
+ ["他","tā","он"],["房子","fángzi","дом (здание)"],["大","dà","большой"],
+ ["个","gè","счётное слово"],["房间","fángjiān","комната"],["厨房","chúfáng","кухня"],
+ ["七","qī","семь"],["八","bā","восемь"],["九","jiǔ","девять"],["十","shí","десять"]
+];
+
+const SENTENCES = [
+ {ru:"Как тебя зовут?", zh:["你","叫","什么","？"]},
+ {ru:"Меня зовут Ли Сяолун.", zh:["我","叫","李","小","龙","。"]},
+ {ru:"Из какой ты страны?", zh:["你","是","哪","国","人","？"]},
+ {ru:"Я китаец.", zh:["我","是","中","国","人","。"]},
+ {ru:"Это мой папа.", zh:["这","是","我","爸","爸","。"]},
+ {ru:"Там моя мама.", zh:["那","是","我","妈","妈","。"]},
+ {ru:"Это не мой папа.", zh:["那","不","是","我","爸","爸","。"]},
+ {ru:"У меня один котёнок.", zh:["我","有","一","只","小","猫","。"]},
+ {ru:"У него две собачки.", zh:["他","有","两","只","小","狗","。"]},
+ {ru:"Где твой дом?", zh:["你","家","在","哪","儿","？"]},
+ {ru:"Мой дом в Пекине.", zh:["我","家","在","北","京","。"]},
+ {ru:"Его дом очень большой.", zh:["他","家","很","大","。"]},
+ {ru:"Мой дом небольшой.", zh:["我","家","不","大","。"]},
+ {ru:"В его доме десять комнат.", zh:["他","家","有","十","个","房","间","。"]}
+];
+
+const DIALOG = [
+ ["А:","你好！你叫什么？","Привет! Как тебя зовут?"],
+ ["Б:","我叫小龙。我是中国人。你呢？","Меня зовут Сяолун. Я китаец. А ты?"],
+ ["А:","我是英国人。你家在哪儿？","Я англичанин. Где твой дом?"],
+ ["Б:","我家在北京。我家很大！","Мой дом в Пекине. Мой дом большой!"],
+ ["А:","你有小猫吗？","У тебя есть котёнок?"],
+ ["Б:","有！我有一只小猫。再见！","Есть! У меня один котёнок. Пока!"],
+ ["А:","再见！","Пока!"]
+];
+
+// ================= HELPERS =================
+const $ = id => document.getElementById(id);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const sample = (arr,n) => shuffle([...arr]).slice(0,n);
+let stars = 0;
+function addStar(n){ stars+=n; $('starCount').textContent = stars; }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setProgress(p){ $('progressFill').style.width = p + '%'; }
+
+// ================= TIMER =================
+let totalSec = 20*60, timerId = null, timeUp = false;
+function tick(){
+  totalSec--;
+  if(totalSec<0){ clearInterval(timerId); timeUp=true; showScreen('screen-final'); finishLesson(); return; }
+  const m = Math.floor(totalSec/60), s = totalSec%60;
+  $('timer').textContent = m + ':' + String(s).padStart(2,'0');
+  if(totalSec<=60) $('timer').classList.add('warn');
+}
+function startLesson(){
+  timerId = setInterval(tick,1000);
+  showScreen('screen-flash'); setProgress(5);
+  renderCard();
+}
+
+// ================= FLASHCARDS =================
+let cardIdx = 0, flipped = false;
+function renderCard(){
+  const w = WORDS[cardIdx];
+  $('flashChar').textContent = w[0];
+  $('flashPinyin').textContent = w[1];
+  $('flashMean').textContent = w[2];
+  $('flashPinyin2').textContent = w[0] + ' · ' + w[1];
+  $('flashCount').textContent = (cardIdx+1) + ' / ' + WORDS.length;
+  $('flashcard').classList.toggle('flipped', flipped);
+}
+function flipCard(){ flipped = !flipped; renderCard(); }
+function nextCard(){ cardIdx = (cardIdx+1)%WORDS.length; flipped=false; renderCard(); }
+function prevCard(){ cardIdx = (cardIdx-1+WORDS.length)%WORDS.length; flipped=false; renderCard(); }
+
+// ================= QUIZ =================
+let quizSet = [], quizIdx = 0, quizScore = 0;
+function goQuiz(){
+  quizSet = sample(WORDS, 8); quizIdx = 0; quizScore = 0;
+  showScreen('screen-quiz'); setProgress(30); renderQuiz();
+}
+function renderQuiz(){
+  const w = quizSet[quizIdx];
+  $('quizChar').textContent = w[0];
+  $('quizPinyin').textContent = w[1];
+  $('quizFeedback').textContent = ''; $('quizFeedback').className='quiz-feedback';
+  $('quizNextBtn').style.display = 'none';
+  const opts = sample([w, ...sample(WORDS.filter(x=>x[2]!==w[2]),3)],4);
+  $('quizOpts').innerHTML = '';
+  opts.forEach(o=>{
+    const b = document.createElement('button');
+    b.className='opt'; b.textContent=o[2];
+    b.onclick = ()=>{
+      document.querySelectorAll('.opt').forEach(x=>x.disabled=true);
+      if(o===w){ b.classList.add('correct'); quizScore++; addStar(1);
+        $('quizFeedback').textContent='🎉 Верно! +1 звезда'; $('quizFeedback').classList.add('ok');
+      } else { b.classList.add('wrong');
+        [...document.querySelectorAll('.opt')].find(x=>x.textContent===w[2]).classList.add('correct');
+        $('quizFeedback').textContent='🙈 Правильный ответ: «'+w[2]+'»'; $('quizFeedback').classList.add('no');
+      }
+      $('quizNextBtn').style.display='inline-block';
+    };
+    $('quizOpts').appendChild(b);
+  });
+}
+function nextQuiz(){
+  quizIdx++;
+  if(quizIdx>=quizSet.length){ goMatch(); } else renderQuiz();
+}
+
+// ================= MATCHING =================
+let matchSet = [], selZh = null, selRu = null, pairsLeft = 0;
+function goMatch(){
+  matchSet = sample(WORDS,10); pairsLeft = 10;
+  $('matchLeft').textContent = pairsLeft;
+  $('matchNextBtn').style.display='none';
+  selZh = selRu = null;
+  showScreen('screen-match'); setProgress(50);
+  const zh = shuffle([...matchSet]), ru = shuffle([...matchSet]);
+  $('matchZh').innerHTML=''; $('matchRu').innerHTML='';
+  zh.forEach(w=>{
+    const b=document.createElement('button');
+    b.className='match-item zh'; b.textContent=w[0]; b.dataset.p=w[1];
+    b.onclick=()=>pick(b,'zh'); $('matchZh').appendChild(b);
+  });
+  ru.forEach(w=>{
+    const b=document.createElement('button');
+    b.className='match-item'; b.textContent=w[2]; b.dataset.p=w[1];
+    b.onclick=()=>pick(b,'ru'); $('matchRu').appendChild(b);
+  });
+}
+function pick(btn, side){
+  if(btn.classList.contains('done')) return;
+  if(side==='zh'){ if(selZh) selZh.classList.remove('sel'); selZh=btn; }
+  else { if(selRu) selRu.classList.remove('sel'); selRu=btn; }
+  btn.classList.add('sel');
+  if(selZh && selRu){
+    if(selZh.dataset.p === selRu.dataset.p){
+      selZh.classList.remove('sel'); selRu.classList.remove('sel');
+      selZh.classList.add('done'); selRu.classList.add('done');
+      selZh=selRu=null; pairsLeft--;
+      $('matchLeft').textContent = pairsLeft; addStar(1);
+      if(pairsLeft===0){ $('matchInfo').innerHTML='🎊 Все пары собраны!'; $('matchNextBtn').style.display='inline-block'; }
+    } else {
+      const a=selZh, b=selRu;
+      a.classList.add('err'); b.classList.add('err');
+      setTimeout(()=>{ a.classList.remove('sel','err'); b.classList.remove('sel','err'); },450);
+      selZh=selRu=null;
+    }
+  }
+}
+
+// ================= SENTENCE BUILDER =================
+let sentQueue = [], sentCurrent = null;
+function goBuilder(){
+  sentQueue = sample(SENTENCES, 5);
+  showScreen('screen-builder'); setProgress(70);
+  renderSentence();
+}
+function renderSentence(){
+  sentCurrent = sentQueue.shift();
+  $('sentTarget').textContent = '«'+sentCurrent.ru+'»';
+  $('sentAnswer').innerHTML='';
+  $('sentFeedback').textContent=''; $('sentFeedback').className='quiz-feedback';
+  $('sentNextBtn').style.display='none';
+  const pool = shuffle([...sentCurrent.zh, ...sample(WORDS.map(w=>w[0]),4)]);
+  $('sentBlocks').innerHTML='';
+  pool.forEach(ch=>{
+    const b=document.createElement('button');
+    b.className='blk'; b.textContent=ch;
+    b.onclick=()=>{
+      if(b.classList.contains('used')) return;
+      b.classList.add('used');
+      const a=document.createElement('button');
+      a.className='ans-blk'; a.textContent=ch;
+      a.onclick=()=>{ a.remove(); b.classList.remove('used'); };
+      $('sentAnswer').appendChild(a);
+    };
+    $('sentBlocks').appendChild(b);
+  });
+}
+function checkSentence(){
+  const got = [...document.querySelectorAll('#sentAnswer .ans-blk')].map(b=>b.textContent).join('');
+  const want = sentCurrent.zh.join('');
+  if(got === want){
+    $('sentFeedback').textContent='🎉 Отлично! ' + want; $('sentFeedback').classList.add('ok');
+    addStar(2); $('sentNextBtn').style.display='inline-block';
+  } else {
+    $('sentFeedback').textContent='🙈 Пока не так. Попробуй ещё!';
+    $('sentFeedback').classList.add('no');
+  }
+}
+function resetSentence(){ renderSentence(); }
+function nextSentence(){
+  if(sentQueue.length===0){ goSpeed(); } else renderSentence();
+}
+
+// ================= SPEED =================
+let speedHits=0, speedSec=45, speedId=null, speedTarget=null;
+function goSpeed(){
+  speedHits=0; speedSec=45;
+  $('speedHits').textContent=0; $('speedTime').textContent=45;
+  showScreen('screen-speed'); setProgress(85);
+  $('speedNextBtn').style.display='none';
+  renderSpeed();
+  speedId = setInterval(()=>{
+    speedSec--; $('speedTime').textContent=speedSec;
+    if(speedSec<=0){ clearInterval(speedId); $('speedWord').textContent='⏰ Время!'; $('speedGrid').innerHTML=''; $('speedNextBtn').style.display='inline-block'; }
+  },1000);
+}
+function renderSpeed(){
+  speedTarget = WORDS[Math.floor(Math.random()*WORDS.length)];
+  $('speedWord').textContent = speedTarget[2];
+  const opts = sample([speedTarget, ...sample(WORDS.filter(w=>w[0]!==speedTarget[0]),3)],4);
+  $('speedGrid').innerHTML='';
+  opts.forEach(w=>{
+    const b=document.createElement('button');
+    b.className='speed-btn'; b.textContent=w[0];
+    b.onclick=()=>{
+      if(w===speedTarget){ speedHits++; addStar(1); $('speedHits').textContent=speedHits;
+        b.classList.add('correct'); setTimeout(renderSpeed,120);
+      } else { b.classList.add('wrong'); setTimeout(()=>b.classList.remove('wrong'),300); }
+    };
+    $('speedGrid').appendChild(b);
+  });
+}
+
+// ================= FINAL =================
+let finished=false;
+function goFinal(){ clearInterval(speedId); showScreen('screen-final'); setProgress(100); finishLesson(); }
+function finishLesson(){
+  if(finished) return; finished=true;
+  clearInterval(timerId); clearInterval(speedId);
+  let rating, msg;
+  if(stars>=28){ rating='⭐⭐⭐'; msg='Супер! Ты настоящий мастер иероглифов! 🏆'; }
+  else if(stars>=18){ rating='⭐⭐'; msg='Очень хорошо! Ещё чуть-чуть — и будет идеально! 💪'; }
+  else { rating='⭐'; msg='Неплохо! Пройди урок ещё раз — станет ещё лучше! 🌱'; }
+  if(timeUp) msg += ' (Время урока вышло — но ты всё равно молодец!)';
+  $('finalStars').textContent = rating;
+  $('finalText').innerHTML = 'Звёзд заработано: <b>'+stars+'</b> 🌟<br>'+msg;
+  $('finalDialog').innerHTML = '<h2 class="stage-title" style="font-size:21px">🎭 Сыграйте сценку вчетвером!</h2>' +
+    DIALOG.map(l=>'<p><b class="'+(l[0]==='А'?'':'b2')+'">'+l[0]+'</b> '+l[1]+' <span style="color:#9a8aa5">('+l[2]+')</span></p>').join('');
+  confetti();
+}
+function confetti(){
+  const em=['🎉','⭐','🌸','🐼','✨','🎈'];
+  for(let i=0;i<36;i++){
+    const c=document.createElement('div');
+    c.className='confetti'; c.textContent=em[Math.floor(Math.random()*em.length)];
+    c.style.left=Math.random()*100+'vw';
+    c.style.animationDuration=(2.5+Math.random()*2)+'s';
+    c.style.animationDelay=Math.random()*0.8+'s';
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),6000);
+  }
+}
+</script>
+</body>
+</html>
